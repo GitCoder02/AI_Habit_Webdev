@@ -30,10 +30,26 @@ const { startDailyAnalysis } = require('./jobs/dailyAnalysis');
 const app = express();
 const server = http.createServer(app);
 
+// Support single or comma-separated CLIENT_ORIGIN values without trailing slashes
+const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:3000')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const corsOriginCheck = (origin, callback) => {
+  // Allow non-browser requests (curl, server health checks, mobile apps)
+  if (!origin) return callback(null, true);
+  const normalized = origin.replace(/\/+$/, '');
+  if (allowedOrigins.includes(normalized)) {
+    return callback(null, true);
+  }
+  return callback(new Error(`Origin ${origin} not allowed by CORS`));
+};
+
 // Socket.io
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:3000',
+    origin: corsOriginCheck,
     methods: ['GET', 'POST'],
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization']
@@ -47,9 +63,9 @@ global.io = io;
 // Middlewares
 app.use(express.json());
 app.use(helmet());
-app.use(cors({ 
-  origin: process.env.CLIENT_ORIGIN || 'http://localhost:3000', 
-  credentials: true 
+app.use(cors({
+  origin: corsOriginCheck,
+  credentials: true
 }));
 
 // MongoDB
@@ -74,6 +90,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/test', testRoutes);
 
 app.get('/', (_req, res) => res.send('Habit Coach API'));
+app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
 
 // ========== SOCKET.IO HANDLERS ==========
 io.on('connection', (socket) => {

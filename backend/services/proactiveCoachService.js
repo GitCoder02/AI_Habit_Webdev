@@ -54,10 +54,13 @@ async function analyzeUser(userId) {
     const streakAlerts = await detectStreakRisks(userId);
     notifications.push(...streakAlerts);
 
-    // 4. Save all notifications
+    // 4. Save all notifications and emit in real time
     if (notifications.length > 0) {
-      await Notification.insertMany(notifications);
-      console.log(`[ProactiveCoach] Created ${notifications.length} notifications for user ${userId}`);
+      const savedNotifications = await Notification.insertMany(notifications);
+      console.log(`[ProactiveCoach] Created ${savedNotifications.length} notifications for user ${userId}`);
+      savedNotifications.forEach((notif) => {
+        emitNotificationToUser(userId, notif);
+      });
     }
 
     return notifications;
@@ -116,8 +119,9 @@ async function detectGoalStagnation(userId) {
   const now = new Date();
 
   const goals = await Goal.find({
-    user: userId,
-    status: { $ne: 'completed' },
+    userId: userId,
+    status: { $ne: 'Completed' },
+    isCompleted: { $ne: true },
   }).lean();
 
   for (const goal of goals) {
@@ -126,8 +130,9 @@ async function detectGoalStagnation(userId) {
 
     // Goal with 0% progress or no update in 7+ days
     if ((goal.progress === 0 || daysSinceUpdate >= 7) && goal.progress < 100) {
-      const daysUntilDeadline = goal.deadline
-        ? Math.floor((new Date(goal.deadline) - now) / (24 * 60 * 60 * 1000))
+      const target = goal.targetDate || goal.deadline;
+      const daysUntilDeadline = target
+        ? Math.floor((new Date(target) - now) / (24 * 60 * 60 * 1000))
         : null;
 
       const message = await generateInterventionMessage(userId, {
@@ -242,34 +247,9 @@ function emitNotificationToUser(userId, notification) {
   }
 }
 
-// Update analyzeUser function to emit notifications:
-async function analyzeUser(userId) {
-  const notifications = [];
-
-  try {
-    // ... existing detection code ...
-
-    // Save all notifications
-    if (notifications.length > 0) {
-      const savedNotifications = await Notification.insertMany(notifications);
-      console.log(`[ProactiveCoach] Created ${notifications.length} notifications for user ${userId}`);
-      
-      // ✅ Emit each notification in real-time
-      savedNotifications.forEach(notif => {
-        emitNotificationToUser(userId, notif);
-      });
-    }
-
-    return notifications;
-  } catch (error) {
-    console.error(`[ProactiveCoach] Error analyzing user ${userId}:`, error);
-    return [];
-  }
-}
-
-// Export the new function
+// Export functions
 module.exports = {
   analyzeAllUsers,
   analyzeUser,
-  emitNotificationToUser, // ✅ ADD THIS
+  emitNotificationToUser,
 };

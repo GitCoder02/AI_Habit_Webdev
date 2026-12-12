@@ -356,7 +356,7 @@ async function generateIntelligentSuggestions(userId, options = {}) {
           events: context.upcomingEvents.length,
         },
         analytics: context.analytics,
-        model: process.env.GEMINI_MODEL || "gemini-2.5-flash-lite",
+        model: process.env.GEMINI_MODEL || "models/gemini-3.5-flash-lite",
       },
     };
 
@@ -443,7 +443,7 @@ function createFallbackSuggestions(context) {
     });
 
     if (needAttention.length > 0) {
-      const habit = needAttention;
+      const habit = needAttention[0];
       suggestions.push({
         type: "habit",
         priority: "high",
@@ -471,7 +471,7 @@ function createFallbackSuggestions(context) {
   });
 
   if (urgentGoals.length > 0) {
-    const goal = urgentGoals;
+    const goal = urgentGoals[0];
     const daysLeft = Math.ceil(
       (new Date(goal.targetDate) - new Date()) / (1000 * 60 * 60 * 24)
     );

@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { FaFlask, FaDatabase, FaRobot, FaTimes, FaTrash, FaCheckCircle } from 'react-icons/fa';
 import axios from 'axios';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 export default function TestPanel() {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState(null);
+  const [statusMessage, setStatusMessage] = useState(null);
   const [error, setError] = useState(null);
 
   const getToken = () => localStorage.getItem('token');
@@ -29,12 +30,12 @@ export default function TestPanel() {
   const handleSeedData = async () => {
     setLoading(true);
     setError(null);
+    setStatusMessage(null);
     try {
       const response = await api.post('/test/seed-data');
-      alert('✅ Test data seeded successfully!\n' + JSON.stringify(response.data.data, null, 2));
+      setStatusMessage('Test data seeded: ' + JSON.stringify(response.data.data));
     } catch (err) {
       setError(err.response?.data?.msg || 'Error seeding data');
-      alert('❌ ' + (err.response?.data?.msg || 'Error seeding data'));
     } finally {
       setLoading(false);
     }
@@ -43,6 +44,7 @@ export default function TestPanel() {
   const handleRunAllAI = async () => {
     setLoading(true);
     setError(null);
+    setStatusMessage(null);
     setResults(null);
     try {
       const response = await api.post('/test/run-all-ai');
@@ -56,18 +58,18 @@ export default function TestPanel() {
   };
 
   const handleClearData = async () => {
-    if (!window.confirm('⚠️ This will delete ALL your habits, goals, events, and messages. Continue?')) {
+    if (!window.confirm('This will delete ALL your habits, goals, events, and messages. Continue?')) {
       return;
     }
     setLoading(true);
     setError(null);
+    setStatusMessage(null);
     try {
       const response = await api.delete('/test/clear-data');
-      alert('✅ All data cleared!\n' + JSON.stringify(response.data.deleted, null, 2));
+      setStatusMessage('All data cleared: ' + JSON.stringify(response.data.deleted));
       setResults(null);
     } catch (err) {
       setError(err.response?.data?.msg || 'Error clearing data');
-      alert('❌ ' + (err.response?.data?.msg || 'Error clearing data'));
     } finally {
       setLoading(false);
     }
@@ -129,6 +131,12 @@ export default function TestPanel() {
           <FaTrash />
           {loading ? 'Clearing...' : '3. Clear All Data'}
         </button>
+
+        {statusMessage && (
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 p-3 rounded-lg text-xs">
+            {statusMessage}
+          </div>
+        )}
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm">

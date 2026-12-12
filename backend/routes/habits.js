@@ -46,12 +46,15 @@ router.get('/', auth, async (req, res) => {
 
 // CREATE a new habit
 router.post('/', auth, async (req, res) => {
-  const { name, description, category } = req.body;
+  const { name, description, category, preferredTime, durationMinutes, frequency } = req.body;
   try {
     const newHabit = new Habit({
       name,
       description,
       category,
+      preferredTime: preferredTime || undefined,
+      durationMinutes: durationMinutes ? Number(durationMinutes) : 30,
+      frequency: frequency || 'daily',
       user: req.user.id,
     });
     const habit = await newHabit.save();
@@ -93,7 +96,8 @@ router.put('/:id/complete', auth, async (req, res) => {
       habit.bestStreak = habit.streak;
     }
 
-    // Mark as completed for today
+    // Mark as completed for today (store previous date so user can undo accidental tap)
+    habit.previousLastCompleted = habit.lastCompleted || undefined;
     habit.lastCompleted = today;
 
     await habit.save();
@@ -105,17 +109,46 @@ router.put('/:id/complete', auth, async (req, res) => {
   }
 });
 
+// UNDO today's completion for a habit
+router.put('/:id/undo', auth, async (req, res) => {
+  try {
+    const habit = await Habit.findById(req.params.id);
+
+    if (!habit || habit.user.toString() !== req.user.id) {
+      return res.status(404).json({ msg: 'Habit not found' });
+    }
+
+    const today = new Date();
+    if (!isSameDay(habit.lastCompleted, today)) {
+      return res.json(habit);
+    }
+
+    habit.streak = Math.max(0, (habit.streak || 1) - 1);
+    habit.lastCompleted = habit.previousLastCompleted || undefined;
+    habit.previousLastCompleted = undefined;
+
+    await habit.save();
+    res.json(habit);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server Error');
+  }
+});
+
 // ✅ Update a habit
 router.put('/:id', auth, async (req, res) => {
   try {
-    const { name, description, category } = req.body;
+    const { name, description, category, preferredTime, durationMinutes, frequency } = req.body;
 
     let habit = await Habit.findOne({ _id: req.params.id, user: req.user.id });
     if (!habit) return res.status(404).json({ msg: 'Habit not found' });
 
-    habit.name = name || habit.name;
-    habit.description = description || habit.description;
-    habit.category = category || habit.category;
+    if (name !== undefined) habit.name = name;
+    if (description !== undefined) habit.description = description;
+    if (category !== undefined) habit.category = category;
+    if (preferredTime !== undefined) habit.preferredTime = preferredTime || undefined;
+    if (durationMinutes !== undefined) habit.durationMinutes = Number(durationMinutes) || 30;
+    if (frequency !== undefined) habit.frequency = frequency || 'daily';
 
     await habit.save();
     res.json(habit);

@@ -147,7 +147,8 @@ router.post('/run-all-ai', auth, async (req, res) => {
     // Test 1: Intelligent Suggestions (Phase 1)
     console.log('[Test] Running Phase 1: Intelligent Suggestions...');
     try {
-      const suggestions = await generateIntelligentSuggestions(userId);
+      const result = await generateIntelligentSuggestions(userId);
+      const suggestions = result?.suggestions || [];
       results.phase1_suggestions = {
         success: true,
         count: suggestions.length,
@@ -213,7 +214,7 @@ router.post('/run-all-ai', auth, async (req, res) => {
     // Get counts for verification
     const [habitCount, goalCount, eventCount, notificationCount] = await Promise.all([
       Habit.countDocuments({ user: userId }),
-      Goal.countDocuments({ user: userId }),
+      Goal.countDocuments({ userId: userId }),
       Event.countDocuments({ user: userId }),
       Notification.countDocuments({ user: userId }),
     ]);
@@ -246,7 +247,7 @@ router.delete('/clear-data', auth, async (req, res) => {
 
     const results = await Promise.all([
       Habit.deleteMany({ user: userId }),
-      Goal.deleteMany({ user: userId }),
+      Goal.deleteMany({ userId: userId }),
       Event.deleteMany({ user: userId }),
       ChatMessage.deleteMany({ user: userId }),
       Notification.deleteMany({ user: userId }),

@@ -9,7 +9,10 @@ const User = require("../models/User");
 const OAUTH_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const OAUTH_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
 const OAUTH_REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI; // e.g. https://yourserver.com/api/google/oauth2callback
-const CLIENT_APP_URL = process.env.CLIENT_URL || "http://localhost:3000"; // redirect after auth
+const CLIENT_APP_URL = (process.env.CLIENT_URL || process.env.CLIENT_ORIGIN || "http://localhost:3000")
+  .split(",")[0]
+  .trim()
+  .replace(/\/+$/, ""); // redirect after auth
 
 if (!OAUTH_CLIENT_ID || !OAUTH_CLIENT_SECRET || !OAUTH_REDIRECT_URI) {
   console.warn("Google OAuth env vars not configured (GOOGLE_CLIENT_ID/SECRET/REDIRECT_URI).");
@@ -244,12 +247,36 @@ router.get("/status", auth, async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
     const connected =
-      user.isCalendarConnected &&
-      user.googleConnectedAt &&
-      Date.now() - new Date(user.googleConnectedAt).getTime() <= 2 * 24 * 60 * 60 * 1000;
+      Boolean(
+        user &&
+        user.isCalendarConnected &&
+        user.googleConnectedAt &&
+        Date.now() - new Date(user.googleConnectedAt).getTime() <= 2 * 24 * 60 * 60 * 1000
+      );
     res.json({ connected });
   } catch (err) {
     res.status(500).json({ connected: false });
+  }
+});
+
+/**
+ * POST /api/google/disconnect
+ * Protected route - revokes stored Google Calendar tokens and marks disconnected.
+ */
+router.post("/disconnect", auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ msg: "User not found" });
+
+    user.google = undefined;
+    user.isCalendarConnected = false;
+    user.googleConnectedAt = undefined;
+    await user.save();
+
+    res.json({ connected: false, msg: "Google Calendar disconnected" });
+  } catch (err) {
+    console.error("Failed to disconnect Google Calendar:", err);
+    res.status(500).json({ error: "Failed to disconnect Google Calendar" });
   }
 });
 

@@ -1,6 +1,6 @@
 // components/Skeleton.js
 export function Skeleton({ className = "" }) {
-  return <div className={`animate-pulse bg-gray-200/70 rounded ${className}`} />;
+  return <div className={`animate-pulse bg-gray-200/70 dark:bg-slate-800 rounded ${className}`} />;
 }
 
 export function SkeletonRow() {

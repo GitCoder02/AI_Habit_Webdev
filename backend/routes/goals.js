@@ -40,19 +40,20 @@ router.get('/', auth, async (req, res) => {
 // ✅ Update a goal
 router.put('/:id', auth, async (req, res) => {
   try {
-    const { title, description, targetDate, category, status, progress, isCompleted } = req.body;
+    const { title, description, targetDate, category, status, progress, isCompleted, microtasks } = req.body;
 
     let goal = await Goal.findOne({ _id: req.params.id, userId: req.user.id });
     if (!goal) return res.status(404).json({ msg: 'Goal not found' });
 
     // Update only provided fields
-    goal.title = title || goal.title;
-    goal.description = description || goal.description;
-    goal.targetDate = targetDate || goal.targetDate;
-    goal.category = category || goal.category;       // NEW
-    goal.status = status || goal.status;             // NEW
-    goal.progress = progress !== undefined ? progress : goal.progress;
-    goal.isCompleted = isCompleted !== undefined ? isCompleted : goal.isCompleted;
+    if (title !== undefined) goal.title = title;
+    if (description !== undefined) goal.description = description;
+    if (targetDate !== undefined) goal.targetDate = targetDate || null;
+    if (category !== undefined) goal.category = category;
+    if (status !== undefined) goal.status = status;
+    if (progress !== undefined) goal.progress = progress;
+    if (isCompleted !== undefined) goal.isCompleted = isCompleted;
+    if (Array.isArray(microtasks)) goal.microtasks = microtasks;
 
     await goal.save();
     res.json(goal);

@@ -3,38 +3,14 @@
 @tailwind utilities;
 
 @layer base {
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-light-gray-bg;
+    @apply bg-light-gray-bg text-gray-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200;
   }
 }
-
-/* Add these styles to the bottom of your index.css file */
-
-/* --- UI Polish --- */
-
-/* Add a subtle box-shadow and lift to cards on hover */
-.card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-}
-
-/* Add a subtle transition to all elements for smooth effects */
-* {
-    transition: all 0.2s ease-in-out;
-}
-
-/* Style buttons on hover */
-button:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.1);
-}
-
-/* Add a subtle transition to input fields on focus */
-input:focus, select:focus {
-    transform: scale(1.01);
-}
-
-/* Add to the end of frontend/src/index.css */
 
 /* Typing indicator animation delays */
 .animate-bounce.delay-100 {
@@ -45,7 +21,7 @@ input:focus, select:focus {
   animation-delay: 200ms;
 }
 
-/* Smooth scrollbar for chat */
+/* Smooth scrollbar */
 .overflow-y-auto::-webkit-scrollbar {
   width: 6px;
 }
@@ -55,11 +31,23 @@ input:focus, select:focus {
   border-radius: 10px;
 }
 
+.dark .overflow-y-auto::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
 .overflow-y-auto::-webkit-scrollbar-thumb {
-  background: #31B7BA;
+  background: #1C7A6E;
   border-radius: 10px;
 }
 
+.dark .overflow-y-auto::-webkit-scrollbar-thumb {
+  background: #2EC4B6;
+}
+
 .overflow-y-auto::-webkit-scrollbar-thumb:hover {
-  background: #26949E;
+  background: #176159;
+}
+
+.dark .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+  background: #52CEB6;
 }

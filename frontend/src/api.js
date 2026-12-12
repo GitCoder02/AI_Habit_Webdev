@@ -49,12 +49,15 @@ export const habitsApi = {
   list: () => api.get("/habits"),
   create: (payload) => api.post("/habits", payload),
   toggle: (id) => api.put(`/habits/${id}/complete`),
+  undo: (id) => api.put(`/habits/${id}/undo`),
   update: (id, payload) => api.put(`/habits/${id}`, payload),
   remove: (id) => api.delete(`/habits/${id}`),
 };
 
 export const googleApi = {
   authUrl: () => api.get("/google/auth-url"),
+  status: () => api.get("/google/status"),
+  disconnect: () => api.post("/google/disconnect"),
   fetchEvents: (params) => api.get("/google/events", { params }),
   createEvent: (payload) => api.post("/google/events", payload),
 };
@@ -76,6 +79,14 @@ export const aiApi = {
   
   peakHours: () => api.get("/ai/peak-hours"),
   execute: (action) => api.post("/ai/execute", { action }),
+  generateHabitPlan: (identityGoal) =>
+    api.post("/ai/generate-habit-plan", { identityGoal }),
+  adaptSchedule: (payload = {}) => api.post("/ai/adapt-schedule", payload),
+  generateFeedback: (achievementContext) =>
+    api.post("/ai/generate-feedback", { achievementContext }),
+  wellnessCheck: () => api.post("/ai/wellness-check"),
+  weeklyReview: (refresh = false) =>
+    api.get("/ai/weekly-review", { params: { refresh } }),
 };
 
 // Backwards-compatible helper functions

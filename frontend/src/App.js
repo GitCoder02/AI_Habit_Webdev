@@ -1,6 +1,9 @@
 // frontend/src/App.js
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { SocketProvider } from "./context/SocketContext";
+import { ToastProvider } from "./context/ToastContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import Navbar from "./components/Navbar";
 import Loader from "./components/Loader";
 import ChatCoach from "./components/ChatCoach";
@@ -12,6 +15,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Habits = lazy(() => import("./pages/Habits"));
 const Goals = lazy(() => import("./pages/Goals"));
 const Calendar = lazy(() => import("./pages/Calendar"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
 const PrivateRoute = lazy(() => import("./components/PrivateRoute"));
@@ -50,11 +54,16 @@ function AppRoutes() {
               <Calendar userId={user?._id || user?.id} />
             </PrivateRoute>
           } />
+          <Route path="/onboarding" element={
+            <PrivateRoute>
+              <Onboarding />
+            </PrivateRoute>
+          } />
 
           {/* Public Routes */}
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="*" element={<div className="p-6">404 - Page Not Found</div>} />
+          <Route path="*" element={<div className="p-6 text-gray-800 dark:text-slate-200">404 - Page Not Found</div>} />
         </Routes>
       </Suspense>
 
@@ -72,8 +81,14 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <SocketProvider>
+          <ToastProvider>
+            <AppRoutes />
+          </ToastProvider>
+        </SocketProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

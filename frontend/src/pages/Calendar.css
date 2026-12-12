@@ -4,8 +4,8 @@
 
 /* First, define CSS variables using your tailwind.config.js colors */
 :root {
-    --color-mint-green: #10B981;
-    --color-mint-green-100: #D1FAE5;
+    --color-mint-green: #1C7A6E;
+    --color-mint-green-100: #D4EBE9;
     --color-subtle-gray: #E5E7EB;
     --color-energetic-orange: #F59E0B;
     --color-pastel-blue: #BFDBFE;
@@ -192,4 +192,245 @@
   height: 12px;
   border-radius: 50%;
   display: inline-block;
+}
+
+/* =========================================================
+   Dark Mode Overrides for react-big-calendar
+   ========================================================= */
+.dark .rbc-calendar {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+.dark .rbc-toolbar-label {
+  color: #f1f5f9;
+  font-weight: 700;
+}
+
+.dark .rbc-toolbar button {
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+  border: 1px solid #334155 !important;
+}
+
+.dark .rbc-toolbar button:hover,
+.dark .rbc-toolbar button:focus {
+  background-color: #334155 !important;
+}
+
+.dark .rbc-toolbar button.rbc-active {
+  background-color: #1c7a6e !important;
+  color: #ffffff !important;
+  border-color: #1c7a6e !important;
+}
+
+.dark .rbc-header {
+  background-color: #0f172a;
+  color: #cbd5e1;
+  border-bottom: 2px solid #2ec4b6;
+  border-left-color: #1e293b !important;
+}
+
+.dark .rbc-header.rbc-today {
+  background-color: rgba(46, 196, 182, 0.14) !important;
+  color: #5eead4 !important;
+}
+
+.dark .rbc-month-view,
+.dark .rbc-time-view,
+.dark .rbc-agenda-view,
+.dark .rbc-time-header,
+.dark .rbc-time-header-gutter,
+.dark .rbc-allday-cell {
+  border-color: #1e293b !important;
+  background-color: #0f172a;
+}
+
+.dark .rbc-time-header.rbc-overflowing {
+  border-right-color: #1e293b !important;
+}
+
+.dark .rbc-time-header > .rbc-row:first-child,
+.dark .rbc-time-header > .rbc-row.rbc-row-resource,
+.dark .rbc-time-header-content > .rbc-row.rbc-row-resource,
+.dark .rbc-time-view .rbc-allday-cell + .rbc-allday-cell {
+  border-color: #1e293b !important;
+}
+
+.dark .rbc-month-row,
+.dark .rbc-month-row + .rbc-month-row,
+.dark .rbc-day-bg,
+.dark .rbc-day-bg + .rbc-day-bg,
+.dark .rbc-time-content,
+.dark .rbc-time-content > * + * > *,
+.dark .rbc-time-header-content,
+.dark .rbc-timeslot-group,
+.dark .rbc-header + .rbc-header {
+  border-color: #1e293b !important;
+}
+
+/* Week & Day time grid */
+.dark .rbc-time-content {
+  background-color: #0f172a;
+  border-top: 2px solid #1e293b !important;
+  scrollbar-color: #334155 #0f172a;
+}
+
+.dark .rbc-time-content::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark .rbc-time-content::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+.dark .rbc-time-content::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+}
+
+.dark .rbc-time-content::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+.dark .rbc-time-gutter,
+.dark .rbc-time-header-gutter {
+  background-color: #0b1120 !important;
+  border-right: 1px solid #1e293b;
+}
+
+.dark .rbc-time-view-resources .rbc-time-gutter,
+.dark .rbc-time-view-resources .rbc-time-header-gutter {
+  background-color: #0b1120;
+  border-right-color: #1e293b;
+}
+
+.dark .rbc-time-gutter .rbc-time-slot,
+.dark .rbc-time-gutter .rbc-timeslot-group {
+  border-color: #1e293b !important;
+}
+
+.dark .rbc-day-slot .rbc-time-slot {
+  border-top: none !important;
+}
+
+.dark .rbc-day-slot .rbc-timeslot-group > .rbc-time-slot + .rbc-time-slot {
+  border-top: 1px dashed rgba(51, 65, 85, 0.45) !important;
+}
+
+.rbc-timeslot-group {
+  min-height: 52px;
+}
+
+.dark .rbc-day-slot .rbc-event-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.dark .rbc-day-slot .rbc-event-content {
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+
+.dark .rbc-event-overlaps {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.dark .rbc-off-range-bg {
+  background-color: #090e1a;
+}
+
+.dark .rbc-off-range,
+.dark .rbc-off-range .rbc-button-link {
+  color: #64748b;
+}
+
+.dark .rbc-date-cell,
+.dark .rbc-date-cell .rbc-button-link {
+  color: #cbd5e1;
+}
+
+.dark .rbc-now .rbc-button-link {
+  color: #5eead4;
+  font-weight: 700;
+}
+
+.dark .rbc-day-bg.rbc-today {
+  background-color: rgba(46, 196, 182, 0.1) !important;
+}
+
+/* Subtle column highlight in Week view, keep Day view clean dark slate */
+.dark .rbc-time-column.rbc-today {
+  background-color: rgba(46, 196, 182, 0.05) !important;
+}
+
+.dark .rbc-time-content > .rbc-day-slot.rbc-today:last-child:nth-child(2) {
+  background-color: #0f172a !important;
+}
+
+.dark .rbc-time-gutter,
+.dark .rbc-label {
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.dark .rbc-current-time-indicator {
+  background-color: #2ec4b6;
+  height: 2px;
+}
+
+.dark .rbc-current-time-indicator::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #2ec4b6;
+}
+
+.dark .rbc-selected-cell,
+.dark .rbc-addons-dnd .rbc-addons-dnd-over {
+  background-color: rgba(46, 196, 182, 0.16);
+}
+
+.dark .rbc-slot-selection {
+  background-color: rgba(46, 196, 182, 0.22);
+  border: 1px solid #2ec4b6;
+  color: #f1f5f9;
+}
+
+.dark .rbc-event.rbc-selected,
+.dark .rbc-event:focus {
+  outline: 2px solid #5eead4;
+  outline-offset: 1px;
+}
+
+.dark .rbc-show-more {
+  background-color: #1e293b;
+  color: #5eead4;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+.dark .rbc-overlay {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  border-radius: 10px;
+}
+
+.dark .rbc-overlay-header {
+  border-bottom: 1px solid #1e293b;
+  color: #f1f5f9;
+  font-weight: 600;
+}
+
+.dark .rbc-agenda-date-cell,
+.dark .rbc-agenda-empty {
+  color: #cbd5e1;
 }

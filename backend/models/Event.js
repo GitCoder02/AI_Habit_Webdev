@@ -28,6 +28,14 @@ const eventSchema = new mongoose.Schema({
     type: String,
     default: 'Other',
   },
+  allDay: {
+    type: Boolean,
+    default: false,
+  },
+  meta: {
+    type: Object,
+    default: {},
+  },
   // We can also add googleEventId for future two-way sync features
   googleEventId: {
     type: String,
