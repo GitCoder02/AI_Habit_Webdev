@@ -129,8 +129,8 @@ router.get("/callback", async (req, res) => {
 
     await user.save();
 
-    // Redirect back to client app (you can append a query param to indicate success)
-    return res.redirect(`${CLIENT_APP_URL}/?google_connected=1`);
+    // Redirect back to client Calendar page (popup auto-closes if window.opener is present)
+    return res.redirect(`${CLIENT_APP_URL}/calendar?google_connected=1`);
   } catch (err) {
     console.error("OAuth2 callback error:", err);
     return res.status(500).send("Failed to complete Google OAuth");

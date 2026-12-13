@@ -190,6 +190,16 @@ export default function CalendarPage() {
   }, [userId, user?.isCalendarConnected, showToast]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("google_connected") === "1") {
+      if (window.opener && !window.opener.closed) {
+        window.close();
+        return;
+      }
+      window.history.replaceState({}, "", "/calendar");
+      showToast("Google Calendar connected!", "success");
+    }
+
     const checkGoogleStatus = async () => {
       try {
         const res = await googleApi.status();
@@ -199,7 +209,7 @@ export default function CalendarPage() {
       }
     };
     checkGoogleStatus();
-  }, [userId]);
+  }, [userId, showToast]);
 
   // Overlay scheduled habits onto the visible calendar range
   const habitOverlayEvents = useMemo(() => {
@@ -269,6 +279,9 @@ export default function CalendarPage() {
           try {
             const statusRes = await googleApi.status();
             setGoogleConnected(statusRes.data.connected);
+            if (statusRes.data.connected) {
+              showToast("Google Calendar connected!", "success");
+            }
           } catch {
             setGoogleConnected(false);
           }

@@ -27,6 +27,7 @@ export default function NotificationBell() {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [expandedIds, setExpandedIds] = useState({});
   const [notifPermission, setNotifPermission] = useState(() =>
     typeof window !== 'undefined' && 'Notification' in window
       ? window.Notification.permission
@@ -149,6 +150,10 @@ export default function NotificationBell() {
     }
   };
 
+  const toggleExpand = (id) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   const handleNotificationClick = (notification) => {
     if (!notification.read) {
       handleMarkAsRead(notification._id);
@@ -156,6 +161,8 @@ export default function NotificationBell() {
     if (notification.actionUrl) {
       setIsOpen(false);
       navigate(notification.actionUrl);
+    } else if ((notification.message || '').length > 150) {
+      toggleExpand(notification._id);
     }
   };
 
@@ -198,7 +205,7 @@ export default function NotificationBell() {
 
       {/* Dropdown Panel */}
       {isOpen && (
-        <div className="fixed sm:absolute right-4 sm:right-0 left-4 sm:left-auto top-16 sm:top-auto sm:mt-2 w-auto sm:w-96 max-h-[75vh] sm:max-h-[600px] bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-xl z-50 overflow-hidden">
+        <div className="fixed sm:absolute right-4 sm:right-0 left-4 sm:left-auto top-16 sm:top-auto sm:mt-2 w-auto sm:w-[26rem] max-h-[75vh] sm:max-h-[600px] bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-xl z-50 overflow-hidden">
           {/* Header */}
           <div className="p-4 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-blue-50 to-teal-50 dark:from-slate-800 dark:to-slate-800/80">
             <div>
@@ -240,7 +247,7 @@ export default function NotificationBell() {
           </div>
 
           {/* Notification List */}
-          <div className="overflow-y-auto max-h-[500px]">
+          <div className="overflow-y-auto max-h-[calc(75vh-5rem)] sm:max-h-[500px]">
             {loading ? (
               <div className="p-8 text-center text-gray-500 dark:text-slate-400">
                 <div className="animate-spin w-8 h-8 border-4 border-teal-500 border-t-transparent rounded-full mx-auto mb-2"></div>
@@ -253,7 +260,12 @@ export default function NotificationBell() {
                 <p className="text-xs mt-1">We&apos;ll notify you when something needs attention</p>
               </div>
             ) : (
-              notifications.map((notif) => (
+              notifications.map((notif) => {
+                const msg = notif.message || '';
+                const isLong = msg.length > 150;
+                const isExpanded = Boolean(expandedIds[notif._id]);
+
+                return (
                 <div
                   key={notif._id}
                   className={`p-4 border-b border-gray-100 dark:border-slate-800 hover:bg-gray-50 dark:hover:bg-slate-800/70 transition cursor-pointer ${
@@ -282,7 +294,25 @@ export default function NotificationBell() {
                           <FaTrash className="text-xs" />
                         </button>
                       </div>
-                      <p className="text-xs text-gray-600 dark:text-slate-300 mt-1 line-clamp-2">{notif.message}</p>
+                      <p
+                        className={`text-xs text-gray-600 dark:text-slate-300 mt-1 leading-relaxed whitespace-pre-line ${
+                          isLong && !isExpanded ? 'line-clamp-3' : ''
+                        }`}
+                      >
+                        {msg}
+                      </p>
+                      {isLong && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleExpand(notif._id);
+                          }}
+                          className="mt-1 text-xs font-semibold text-mint-green dark:text-teal-400 hover:underline"
+                        >
+                          {isExpanded ? 'Show less' : 'Read more'}
+                        </button>
+                      )}
                       <div className="flex items-center gap-2 mt-2">
                         <span className="text-xs text-gray-500 dark:text-slate-400">{formatTimestamp(notif.createdAt)}</span>
                         {!notif.read && (
@@ -296,7 +326,8 @@ export default function NotificationBell() {
                     </div>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
